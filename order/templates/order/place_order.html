@@ -1,0 +1,34 @@
+{% extends "order/base.html" %}
+
+{% block title %} Place order | {{ block.super }} {% endblock %}
+
+{% block content %}
+
+<h1>Place your order here</h1>
+
+<!-- <form method="post">
+    {% csrf_token %}
+    <p>
+        Dish ID(1-5):
+        <input type="number" name="dish_id" min="1" max="5" required>
+    </p>
+    <p>
+        Quantity:
+        <input type="number" name="qty" min="1" max="10" required>
+    </p>
+    <p>
+        <input type="submit" value="place_order">
+    </p>
+</form> -->
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit"> Place Order</button>
+
+    
+
+</form>
+
+{% endblock %}

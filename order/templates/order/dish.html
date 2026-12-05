@@ -1,0 +1,9 @@
+{% extends "order/base.html" %}
+
+{% block title %}Dish Details - Namma Cafe{% endblock %}
+
+{% block content %}
+    <h1>  {{ dish.name }} </h1>
+    <p>Price: Rs {{ dish.price | floatformat:2 }}</p>
+    <p>{{ dish.about }}</p>
+{% endblock %}

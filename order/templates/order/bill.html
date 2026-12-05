@@ -1,0 +1,9 @@
+{% extends "order/base.html" %}
+
+{% block content %}
+<h1>Bill</h1>
+<p><strong>{{ dish.name }}</strong></p>
+<p>Quantity: {{ qty }}</p>
+<p>Price: Rs {{ dish.price }}</p>
+<p>Total: Rs {{ total }}</p>
+{% endblock %}

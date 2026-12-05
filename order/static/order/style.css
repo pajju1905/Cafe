@@ -1,0 +1,148 @@
+/* Reset & Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #faf7f2; /* Warm cream background */
+  color: #2c221e; /* Deep coffee brown text */
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header & Navigation */
+header.top {
+  background-color: #3e2723; /* Dark espresso */
+  color: #ffffff;
+  padding: 1rem 5%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Hide redundant H1 if brand link serves as main title, or style it subtly */
+header.top h1 {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #d7ccc8;
+  order: 3;
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 0.5rem;
+}
+
+header.top .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+header.top .brand img {
+  display: block;
+}
+
+header.top nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+header.top nav a {
+  color: #efebe9;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+header.top nav a:hover {
+  background-color: #5d4037;
+  color: #ffcc80;
+}
+
+/* Main Content Area */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 1000px;
+  margin: 2.5rem auto;
+  padding: 0 1.5rem;
+}
+
+main h2 {
+  font-size: 2rem;
+  color: #3e2723;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid #d4a373;
+  display: inline-block;
+}
+
+/* Menu List & Dish Cards */
+main ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+main ul li {
+  background-color: #ffffff;
+  border: 1px solid #e6dfd5;
+  border-radius: 12px;
+  padding: 1.4rem;
+  box-shadow: 0 4px 10px rgba(62, 39, 35, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-size: 0.95rem;
+  color: #5a4a42;
+}
+
+main ul li:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(62, 39, 35, 0.12);
+}
+
+main ul li strong {
+  font-size: 1.25rem;
+  color: #2c221e;
+  display: inline-block;
+  margin-bottom: 0.4rem;
+}
+
+/* Footer */
+footer {
+  background-color: #2c221e;
+  color: #d7ccc8;
+  text-align: center;
+  padding: 1.25rem;
+  font-size: 0.9rem;
+  margin-top: auto;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 600px) {
+  header.top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  header.top nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}

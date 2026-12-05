@@ -1,0 +1,28 @@
+{% extends "order/base.html" %}
+
+{% block content %}
+<ul style="display: block;">
+<li><b>Catering services</b></li>
+<li><b>Party Services</b></li>
+</ul>
+
+<h1>Enquiry</h1>
+<!-- <form method="post">
+    {% csrf_token %}
+    Enter Name:
+    <input type="text" name="name">
+    Enter email:
+    <input type="email" name="email">
+    Contact Number:
+    <input type="number" name="phno">
+    <button type="submit" name="">Submit</button>
+</form> -->
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit"> Submit </button>
+</form>
+
+{% endblock %}

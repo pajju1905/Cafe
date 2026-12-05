@@ -1,0 +1,21 @@
+{% extends "order/base.html" %}
+
+{% block title %}Menu - Namma Cafe{% endblock %}
+
+{% block content %}
+    <h2>Menu</h2>
+    <p class="muted">{{ dishes|length }} dish{{ dishes|length|pluralize }} today</p>
+    <ul>
+        {% for dish in dishes %}
+            <li>
+                {{ dish.id }}. <a href="{% url 'dish' dish.id %}"> {{ dish.name }}</a> - Rs {{ dish.price }} 
+                {% if dish.veg %}(veg){% else %}(non-veg){% endif %}<br>
+                Tags: {{ dish.tags }}<br>
+                <!-- Tags: {{ dish.tag.1 }}<br> -->
+                <!-- Tags: {{ dish.tag|join:", " }}<br> -->
+                <!-- <br><small>{{ dish.about | truncatewords:20 }}...</small> -->
+                About: {{ dish.about }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}
