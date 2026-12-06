@@ -6,25 +6,26 @@ from django.shortcuts import render,redirect
 from .forms import OrderForm
 from .forms import Services
 from django import forms
-from .models import Dish, Order
+from .models import Dish, Order, Tag, Category
+from django.utils.html import escape 
 
 from django.db.models import Sum,Avg,Count,F
 from django.db.models import Q
 from django.utils import timezone
 
-DISHES ={
-    1: {"name": "Masala Dosa", "price": 80, "veg": True, "tag": ["crispy", "bestseller"], "about": "A south indian dish made with rice and lentil batter, filled with spiced mashed potatoes and served with coconut chutney and sambar."},
-    2: {"name": "Filter Coffee", "price": 30, "veg": True, "tag": ["hot", "refreshing"], "about": "A strong and aromatic coffee made with filter paper."},
-    3: {"name": "Idli Vada", "price": 60, "veg": True, "tag": ["healthy", "vegetarian"], "about": "A traditional south indian breakfast item made with fermented rice and lentil batter."},
-    4: {"name": "Pongal", "price": 70, "veg": True, "tag": ["comfort food", "spicy"], "about": "A savory rice dish cooked with lentils and spices."},
-    5: {"name": "biriyani", "price": 200, "veg": False, "tag": ["rich", "flavorful"], "about": "Aromatic rice dish cooked with meat or vegetables and a blend of spices."}
-}
+# DISHES ={
+#     1: {"name": "Masala Dosa", "price": 80, "veg": True, "tag": ["crispy", "bestseller"], "about": "A south indian dish made with rice and lentil batter, filled with spiced mashed potatoes and served with coconut chutney and sambar."},
+#     2: {"name": "Filter Coffee", "price": 30, "veg": True, "tag": ["hot", "refreshing"], "about": "A strong and aromatic coffee made with filter paper."},
+#     3: {"name": "Idli Vada", "price": 60, "veg": True, "tag": ["healthy", "vegetarian"], "about": "A traditional south indian breakfast item made with fermented rice and lentil batter."},
+#     4: {"name": "Pongal", "price": 70, "veg": True, "tag": ["comfort food", "spicy"], "about": "A savory rice dish cooked with lentils and spices."},
+#     5: {"name": "biriyani", "price": 200, "veg": False, "tag": ["rich", "flavorful"], "about": "Aromatic rice dish cooked with meat or vegetables and a blend of spices."}
+# }
 
-HOURS = {
-    "monday to friday": "9:00 AM - 7:00 PM",
-    "saturday to sunday": "10:00 AM - 5:00 PM",
+# HOURS = {
+#     "monday to friday": "9:00 AM - 7:00 PM",
+#     "saturday to sunday": "10:00 AM - 5:00 PM",
 
-}
+# }
 
 SERVICES={
     1: {"name": "Counter Service"},
@@ -56,6 +57,10 @@ def hello(request):
     name = request.GET.get("name", "guest")
     return HttpResponse(f"Hello, {name}! you sent a {request.method} request to {request.path}")
 
+
+
+
+
 def menu_page(request):
     # # items = ""
     # # for number, (name,price) in DISHES.items():
@@ -75,11 +80,11 @@ def menu_page(request):
 
     #using shell
 
-    dishes = Dish.objects.filter(is_available=True)
+    dishes = Dish.objects.filter(is_available=True).select_related("category").prefetch_related("tags")
 
     q = request.GET.get("q" ,"").strip()
     if q:
-        dishes = dishes.filter(Q(name__icontains=q) | Q(tags__icontains=q) | Q(about__icontains=q))
+        dishes = dishes.filter(Q(name__icontains=q) | Q(tags__name__icontains=q).distinct() | Q(about__icontains=q)).distinct()
     if request.GET.get("veg"):
         dishes = dishes.filter(veg=True)
     max_price = request.GET.get("max", "").strip()
@@ -89,11 +94,15 @@ def menu_page(request):
     if sort not in ("price" ,"-price" ,"name"):
         sort ="price"
     
-    dishes = dishes.order_by(sort)
+    dishes = dishes.order_by("category__position",sort)
     return render(request ,"order/menu.html",{"dishes" : dishes,"q" : q ,"veg":request.GET.get("veg") , "max_price" : max_price})
 
 
 
+def tag_dishes(request, name):
+    tag= get_object_or_404(Tag, name=name)
+    dishes = tag.dishes.filter(is_available=True).select_related("category")
+    return render(request ,"order/tag.html", {"tag": tag, "dishes": dishes})
     
 
 
@@ -136,8 +145,8 @@ def bill(request,dish_id, qty):
     total = qty * dish.price
     return render(request, "order/bill.html", {"dish": dish, "qty": qty, "total": total})
 
-def shout(request, string):
-    return HttpResponse(f"<h1>Shout</h1> {string}")
+def shout(request ,word):
+    return HttpResponse(f"<h1>Shout</h1><p>{escape(word)}</p>")
 
 
 # def order_page(request): Without Forms.py

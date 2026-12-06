@@ -16,5 +16,5 @@ Receipt | {{ block.super }}
     <p>Total Price: Rs {{ order.total | floatformat:2 }}</p>
     <p></p> {% if order.parcel %} Packed as Take away {% else %} Dine in {% endif %}</p>
     <p class = "text-muted" >Order Date: {{ order.created_at | date:"d/m/Y, h:i A" }}</p>
-    <a href="../order/home">Close</a>
+    <p> <a href="{% url 'menu' %}">Back to menu</a></p>
 {% endblock %}

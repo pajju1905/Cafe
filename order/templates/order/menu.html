@@ -4,18 +4,40 @@
 
 {% block content %}
     <h2>Menu</h2>
+
+    <form method="get" class="search">
+    <input name ="q" values="{{q}}" placeholder="dosa , spicy , etc" >
+      <label><input type="checkbox" name="veg" value="1" {% if veg %}checked{% endif %}> Veg only</label>
+    <input name="max" value="{{max_price}}" placeholder="Max price" size="8">
+    <button type="submit">Search</button>
+    <a href="{% url 'menu' %}">Clear</a>
+  </form>
+
+
     <p class="muted">{{ dishes|length }} dish{{ dishes|length|pluralize }} today</p>
+    {% regroup dishes by category as groups %}
+    {% for group in groups %}
+    <h2>{{ group.grouper | default:"Other" }}</h2>
     <ul>
-        {% for dish in dishes %}
+        {% for dish in group.list %}
             <li>
                 {{ dish.id }}. <a href="{% url 'dish' dish.id %}"> {{ dish.name }}</a> - Rs {{ dish.price }} 
                 {% if dish.veg %}(veg){% else %}(non-veg){% endif %}<br>
-                Tags: {{ dish.tags }}<br>
+                <!-- Tags: {{ dish.tags }}<br> -->
                 <!-- Tags: {{ dish.tag.1 }}<br> -->
                 <!-- Tags: {{ dish.tag|join:", " }}<br> -->
                 <!-- <br><small>{{ dish.about | truncatewords:20 }}...</small> -->
+
+                
+                {% for tag in dish.tags.all %}
+                <a href="{%  url 'tag' tag.name %}" ><small> # {{ tag.name }}</small></a>
+                {% endfor %}
+
                 About: {{ dish.about }}
             </li>
-        {% endfor %}
+            {% endfor %}
+        {% empty %}
+      <li>No dishes found. Try another search.</li>
+    {% endfor %}
     </ul>
 {% endblock %}
