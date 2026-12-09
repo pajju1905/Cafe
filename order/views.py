@@ -1,4 +1,7 @@
 # from django.shortcuts import render
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -32,6 +35,20 @@ SERVICES={
     2: {"name": "Table Service"},
     3: {"name": "Takeaway & Delivery"}
 }
+
+
+def signup(request):
+    if request.method == "POST":
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("menu")
+    else:
+        form = UserCreationForm()
+    return render(request, "registration/signup.html", {"form": form})
+
+
 
 # Create your views here.
 def home(requests):
@@ -178,7 +195,7 @@ def shout(request ,word):
 
 
 #using model
-
+@login_required 
 def order_page(request):
     if request.method == "POST":
         form = OrderForm(request.POST)
@@ -201,6 +218,7 @@ def career(request):
     return render(request, "order/career.html")
 
 
+@login_required 
 def order_list(request):
     today= timezone.localdate()
     orders = (Order.objects.filter(created_at__date=today)
