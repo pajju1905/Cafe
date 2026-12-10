@@ -20,8 +20,12 @@
     <h2>{{ group.grouper | default:"Other" }}</h2>
     <ul>
         {% for dish in group.list %}
+        
             <li>
+                {% if dish.photo %}<img src="{{ dish.photo.url }}" alt="{{ dish.name }}" width="100" height="100">{% endif %}<br>
+
                 {{ dish.id }}. <a href="{% url 'dish' dish.id %}"> {{ dish.name }}</a> - Rs {{ dish.price }} 
+
                 {% if dish.veg %}(veg){% else %}(non-veg){% endif %}<br>
                 <!-- Tags: {{ dish.tags }}<br> -->
                 <!-- Tags: {{ dish.tag.1 }}<br> -->
@@ -34,6 +38,12 @@
                 {% endfor %}
 
                 About: {{ dish.about }}
+
+              <form method ="post" action="{% url 'add_to_cart' dish.id %}" class="inline">
+                {% csrf_token %}
+                <button type="submit">Add to cart</button>
+              </form>
+
             </li>
             {% endfor %}
         {% empty %}

@@ -1,4 +1,5 @@
 # from django.shortcuts import render
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -11,6 +12,8 @@ from .forms import Services
 from django import forms
 from .models import Dish, Order, Tag, Category
 from django.utils.html import escape 
+
+from django.views.decorators.http import require_POST
 
 from django.db.models import Sum,Avg,Count,F
 from django.db.models import Q
@@ -201,6 +204,7 @@ def order_page(request):
         form = OrderForm(request.POST)
         if form.is_valid():
             order = form.save()
+            messages.success(request,f" Order {order.id} placed { order.quantity} X {order.dish.name}.")
             return redirect("receipt",order_id=order.id)
 
         
@@ -226,3 +230,21 @@ def order_list(request):
     totals = orders.aggregate(plates=Sum("quantity"), money=Sum(F("quantity") * F("dish__price")))
     
     return render(request,"order/order_list.html" ,{"orders" :orders , "totals": totals})
+
+
+@require_POST
+def add_to_cart(request,dish_id):
+    dish= get_object_or_404(Dish, id=dish_id , is_available=True)
+    cart = request.session.setdefault("cart",{})
+    cart[str(dish.id)] = cart.get(str(dish.id),0)+1
+    request.session["cart"] =cart
+    messages.success(request,f"Added {dish.name} to your cart ")
+    return redirect("menu")
+
+def cart_page(request):
+    cart = request.session.get("cart",{})
+    dishes = Dish.objects.filter(id__in=cart.keys())
+    lines = [{"dish":d ,"quantity":cart[str(d.id)],"total": d.price * cart[str(d.id)]} for d in dishes]
+    grand = sum(line["total"] for line in lines );return render(request,"order/cart.html" ,{"lines" : lines,"grand":grand})
+
+
