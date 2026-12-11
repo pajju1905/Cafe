@@ -9,23 +9,33 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*%f7iyorxtz#b!*tgo(k7*ri($%t9##eu3wiz_-n^d@+vcx5^-'
+# SECRET_KEY = 'django-insecure-*%f7iyorxtz#b!*tgo(k7*ri($%t9##eu3wiz_-n^d@+vcx5^-'
+SECRET_KEY = os.environ["SECRET_KEY"] #new added line while deployment time
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG = False   #true if wants debug mod that shows erros 
+# DEBUG = os.environ.get("DEBUG", False)
+DEBUG = os.environ.get("DEBUG") == True
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = ["127.0.0.1","localhost"] 
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
+
 
 
 # Application definition
@@ -42,6 +52,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -116,6 +127,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / "staticfiles" #css
 
 
 # Email
@@ -135,3 +147,43 @@ LOGOUT_REDIRECT_URL ="menu"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+
+# show every server error (500) in the terminal also when the debug is false 
+LOGGING = {
+    "version":1,
+    "disable_existing_loggers": False,
+    "handlers":{"console":{"class":"logging.StreamHandler"}},
+    "loggers" : {"django.request":{"handlers":["console"],"level":"ERROR","propagate":False}},
+}
+
+
+STORAGES ={
+    "default" :{"BACKEND":"django.core.files.storage.FileSystemStorage"},
+    "staticfiles" :{"BACKEND":"whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+
+
+if os.environ.get("EMAIL_HOST"):
+    MAILERS ={
+        "default" :{
+            "OPTIONS":{
+                "host": os.environ.get("EMAIL_HOST"),
+                "use_tls": os.environ.get("EMAIL_USE_TLS") == "True",
+                "port": int(os.environ.get("EMAIL_PORT", 587)),
+                "username": os.environ.get("EMAIL_HOST_USER"),
+                "password":os.environ.get("EMAIL_PASSWORD"),
+            },
+        },
+    }
+    
+    
+    
+HTTPS = os.environ.get("HTTPS") == "True"
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
+SECURE_SSL_REDIRECT = HTTPS
+SECURE_HSTS_SECONDS = 3800 if HTTPS else 0
+
