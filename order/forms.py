@@ -43,6 +43,11 @@ class OrderForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['dish'].queryset =Dish.objects.filter(is_available=True)
+        self.fields["dish"].queryset = Dish.objects.filter(is_available=True)
+        # The model lets dish and quantity be empty (a cart order has neither),
+        # but an order placed on this form still needs both.
+        self.fields["dish"].required = True
+        self.fields["quantity"].required = True
 
 
 SERVICES={
@@ -59,5 +64,8 @@ class Services(forms.Form):
     ph_no = forms.IntegerField(label="Phone Number", widget=forms.NumberInput(attrs={"placeholder" : "Enter Phone Number"}))
     
     Service_id=forms.TypedChoiceField(choices=Service_Choice, coerce=int,label="Select Service")
+
+
+    
     
     

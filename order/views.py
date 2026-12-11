@@ -10,8 +10,10 @@ from django.shortcuts import render,redirect
 from .forms import OrderForm
 from .forms import Services
 from django import forms
-from .models import Dish, Order, Tag, Category
+from .models import Dish, Order, OrderItem, Tag, Category
 from django.utils.html import escape 
+
+from django.db import transaction
 
 from django.views.decorators.http import require_POST
 
@@ -246,5 +248,37 @@ def cart_page(request):
     dishes = Dish.objects.filter(id__in=cart.keys())
     lines = [{"dish":d ,"quantity":cart[str(d.id)],"total": d.price * cart[str(d.id)]} for d in dishes]
     grand = sum(line["total"] for line in lines );return render(request,"order/cart.html" ,{"lines" : lines,"grand":grand})
+
+
+
+@require_POST
+def remove_from_cart(request, dish_id):
+    cart = request.session.get("cart", {})
+    if cart.pop(str(dish_id), None) is not None:
+        request.session["cart"] = cart
+        messages.success(request, "Removed from your cart.")
+    return redirect("cart")
+
+
+@require_POST
+def checkout(request):
+    cart = request.session.get("cart", {})
+    dishes = list(Dish.objects.filter(id__in=cart.keys(), is_available=True))
+    if not dishes:
+        messages.warning(request, "Your cart is empty.")
+        return redirect("menu")
+    # The order and its items are written together: if anything fails
+    # halfway, none of it is kept. No order without its dishes.
+    with transaction.atomic():
+        order = Order.objects.create(
+            customer_name=(request.POST.get("name") or "guest").strip()[:50] or "guest",
+            parcel=bool(request.POST.get("parcel")),
+        )
+        for dish in dishes:
+            OrderItem.objects.create(order=order, dish=dish,
+                                     quantity=cart[str(dish.id)], price=dish.price)
+    del request.session["cart"]
+    messages.success(request, f"Order {order.id} placed. Thank you!")
+    return redirect("receipt", order_id=order.id)
 
 
